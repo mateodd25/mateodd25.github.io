@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weakly convex optimization · Lecture 16</title>
+<meta name="description" content="Interactive nonlinear least squares, robust matrix recovery, distributionally robust optimization, and weakly convex stationarity. Lecture 16.">
+<style>
+
+:root{color-scheme:light;--bg:#f7f8fa;--surface:#fff;--text:#182330;--muted:#637182;--line:#dbe1e7;--soft:#f1f4f7;--grid:#e7ebf0;--axis:#a6b1bd;--blue:#245dac;--green:#16816e;--orange:#cf652b;--gold:#a77716;--purple:#9155b5;--red:#bf3e49;--focus:#5c98d8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121820;--surface:#1a232e;--text:#e8edf5;--muted:#a4b2c4;--line:#344352;--soft:#202d3a;--grid:#303e4d;--axis:#708195;--blue:#7db3f9;--green:#64ceaf;--orange:#f7a16b;--gold:#e6bd62;--purple:#c797ef;--red:#ff8d97;--focus:#8ec6ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121820;--surface:#1a232e;--text:#e8edf5;--muted:#a4b2c4;--line:#344352;--soft:#202d3a;--grid:#303e4d;--axis:#708195;--blue:#7db3f9;--green:#64ceaf;--orange:#f7a16b;--gold:#e6bd62;--purple:#c797ef;--red:#ff8d97;--focus:#8ec6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}main{max-width:1240px;margin:auto;padding:34px 26px 56px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}h1{font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.035em;font-weight:650;margin:15px 0}h3{font-size:15px;margin:0 0 4px}p{margin:0 0 12px}.intro{max-width:850px;font-size:17px;color:var(--muted)}.stage{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:20px 0;overflow:hidden}.stage>summary{cursor:pointer;display:flex;gap:13px;align-items:center;padding:20px 22px;font-size:20px;font-weight:650;list-style:none}.stage>summary::-webkit-details-marker{display:none}.stage>summary::after{content:'Show';margin-left:auto;color:var(--muted);font-size:12px;font-weight:500}.stage[open]>summary::after{content:'Hide'}.num{border:1px solid var(--line);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;flex-shrink:0;font-size:13px}.stage-body{padding:0 22px 22px}.lead,.sub,.small{color:var(--muted)}.sub,.small{font-size:12px}.lead{max-width:980px}.math{font:18px/1.7 Georgia,'Times New Roman',serif}.formula{overflow-x:auto;padding:12px 16px;background:var(--soft);border-radius:8px;margin:14px 0}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px;background:var(--soft);padding:16px;border-radius:9px;margin:15px 0}.control label{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:6px}.control output{font-variant-numeric:tabular-nums;font-weight:650}input[type=range]{width:100%;accent-color:var(--green)}input[type=number]{width:85px;max-width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:7px}button,select{font:inherit;font-size:13px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:38px}select{max-width:100%}button{cursor:pointer}button:hover{border-color:var(--muted)}button:disabled{opacity:.45;cursor:default}.primary{background:var(--text);color:var(--surface);border-color:var(--text)}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.toolbar,.transport,.legend{display:flex;gap:10px 15px;align-items:center;flex-wrap:wrap}.toolbar,.transport{margin:14px 0}.toolbar label{display:flex;align-items:center;gap:7px;font-size:13px}.speed-label{margin-left:auto;font-size:12px;display:flex;align-items:center;gap:8px}.timeline{display:flex;gap:16px;align-items:center;margin:13px 0 18px}.timeline label{font-size:13px;min-width:64px;font-variant-numeric:tabular-nums}.timeline input{flex:1;min-width:0}.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}.panel canvas{display:block;width:100%;height:330px}.legend{font-size:12px;color:var(--muted);margin:10px 0;gap:7px 16px}.legend span{display:flex;align-items:center;gap:6px}.sw{display:inline-block;width:18px;height:0;border-top:2.5px solid currentColor}.sw.dash{border-top-style:dashed}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.stat{background:var(--soft);padding:11px 14px;border-radius:8px;font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:20px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;margin-top:4px}.message{font-size:13px;border-left:3px solid var(--green);padding:10px 14px;background:var(--soft);margin:14px 0 0}.message.warn{border-color:var(--orange)}.setup{margin-top:16px;font-size:14px}.setup>summary{cursor:pointer;color:var(--muted);font-size:13px}.setup p{margin:10px 0}.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:10px 14px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}th{background:var(--soft);color:var(--muted);font-weight:550}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:0}footer{font-size:12px;color:var(--muted);margin-top:28px}noscript{display:block;padding:20px}.nowrap{white-space:nowrap}.plot-click{cursor:crosshair}
+@media(max-width:780px){main{padding:20px 14px 40px}.panels{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.stage>summary{font-size:18px;padding:17px}.stage-body{padding:0 16px 18px}.panel canvas{height:310px}}
+@media(max-width:460px){.controls{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stage>summary{gap:9px}.panel{padding:10px}.panel canvas{height:290px}.speed-label{margin-left:0}.math{font-size:16px}.top{align-items:flex-start}}
+
+[hidden]{display:none!important}
+.stage > summary{padding-block:18px}
+.stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:780px){.stats.four{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.stats.four{grid-template-columns:1fr}}
+
+.intro{max-width:960px}.lead{font-size:16px}.control label,button,select,.toolbar label{font-size:14px}.sub,.small,.legend{font-size:13px}.stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}.formula{font-size:18px}.wide{margin-top:18px}.strip canvas{height:200px}.long-label{min-width:125px!important}.panel h3{font-size:16px}.pill{display:inline-block;border:1px solid var(--line);border-radius:18px;padding:4px 12px;margin:0 5px 6px 0;color:var(--muted);font-size:13px}.model canvas{height:370px}.stage-body{padding-bottom:24px}.annotation{min-height:58px}a{color:var(--blue)}.metric-hint{font-size:12px;display:block;margin-top:4px}button.active{border-color:var(--green)}
+@media(max-width:780px){.stats.four{grid-template-columns:1fr 1fr}.strip canvas{height:190px}}
+@media(max-width:460px){.stats.four{grid-template-columns:1fr 1fr}.stat{padding:10px}.stat strong{font-size:18px}.model canvas{height:320px}}
+
+.app-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.app-tabs button[aria-pressed=true]{background:var(--text);color:var(--surface);border-color:var(--text)}.composition{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.composition>div{background:var(--soft);padding:12px 16px;border-radius:8px}.composition .math{font-size:18px;overflow-x:auto;margin-top:4px}#app-setup p{margin:12px 0}@media(max-width:600px){.composition{grid-template-columns:1fr}.app-tabs button{flex:1 1 100%}}
+</style></head><body><main>
+<div class="top"><p class="eyebrow">Optimization for Data Science · Lecture 16</p><button id="theme" aria-label="Toggle light and dark theme">Switch theme</button></div>
+<h1>Composite optimization in data science</h1>
+<p class="intro">Fit nonlinear models, recover a matrix from corrupted observations, and protect a predictor against population shifts. Then connect these applications to weak convexity and stationarity.</p>
+
+<noscript>Enable JavaScript to use this demonstration. It works offline and requires no external libraries.</noscript>
+
+<details class="stage" id="applications-stage" open><summary><span class="num">1</span> Composite problems in data science</summary><div class="stage-body">
+<p class="lead">Three applications from the lecture. In each, a convex outer loss acts on a smooth, nonlinear map. Change the problem, run the algorithms, and watch what the choice of loss changes.</p>
+<div class="app-tabs" role="group" aria-label="Choose a composite optimization application"><button id="app-nls" aria-pressed="true">Nonlinear least squares</button><button id="app-matrix" aria-pressed="false">Robust matrix recovery</button><button id="app-dro" aria-pressed="false">Distributionally robust optimization</button></div>
+<p class="lead" id="app-description"></p>
+<div class="composition"><div><span class="small">Smooth inner map F</span><div class="math" id="app-inner"></div></div><div><span class="small">Convex outer loss h</span><div class="math" id="app-outer"></div></div></div>
+<div class="controls" id="nls-controls">
+<div class="control"><label for="nls-start">First initialization w₀ <output id="nls-start-out"></output></label><input id="nls-start" type="range" min=".3" max="3.7" step=".05" value=".9"></div>
+<div class="control"><label>Try another basin</label><div class="toolbar"><button id="nls-near">Start near the signal</button><button id="nls-far">Start farther away</button></div></div>
+<p class="small">Two runs of the same gradient method, on the same observations. The second initialization stays fixed. The observations are synthetic.</p>
+</div>
+<div class="controls" id="matrix-controls" hidden>
+<div class="control"><label for="matrix-corruption">Corrupted observations <output id="matrix-corruption-out"></output></label><input id="matrix-corruption" type="range" min="0" max="20" step="5" value="10"></div>
+<div class="control"><label>Change the observations</label><div class="toolbar"><button id="matrix-clean">Clean observations</button><button id="matrix-outliers">Add gross errors</button></div></div>
+<p class="small">A synthetic low-rank matrix with fully observed entries. Some observations contain large errors. Both losses use the same rank and initial factors; the clean matrix is used only to evaluate recovery.</p>
+</div>
+<div class="controls" id="dro-controls" hidden>
+<div class="control"><label for="dro-share">Group A’s training share <output id="dro-share-out"></output></label><input id="dro-share" type="range" min=".4" max=".95" step=".05" value=".8"></div>
+<div class="control"><label for="dro-start">Common initialization w₀ <output id="dro-start-out"></output></label><input id="dro-start" type="range" min=".8" max="2" step=".05" value="1"></div>
+<p class="small">Three synthetic populations have different responses. Compare fitting their observed mixture with protecting against every mixture of these same groups.</p>
+</div>
+<div class="transport" id="app-transport"></div><div class="timeline"><label class="long-label" id="app-position" for="app-time">k = 0</label><input id="app-time" type="range" min="0" max="400" step="1" value="0"></div>
+<div class="panels">
+<div class="panel"><h3 id="app-left-title"></h3><p class="sub" id="app-left-sub"></p><canvas id="app-left" role="img" aria-label="Data and current solutions for the selected composite application"></canvas></div>
+<div class="panel"><h3 id="app-right-title"></h3><p class="sub" id="app-right-sub"></p><canvas id="app-right" role="img" aria-label="Optimization landscape or recovery errors for the selected composite application"></canvas></div>
+</div>
+<div class="legend" id="app-legend"></div>
+<div class="stats four"><div class="stat"><span id="app-label-1"></span><strong id="app-value-1"></strong></div><div class="stat"><span id="app-label-2"></span><strong id="app-value-2"></strong></div><div class="stat"><span id="app-label-3"></span><strong id="app-value-3"></strong></div><div class="stat"><span id="app-label-4"></span><strong id="app-value-4"></strong></div></div>
+<p class="message annotation" id="app-message" role="status"></p>
+<details class="setup"><summary>Problem setup, algorithms, and what this example establishes</summary><div id="app-setup"></div></details>
+</div></details>
+
+<details class="stage" id="envelope-stage"><summary><span class="num">2</span> A smooth measure of stationarity</summary><div class="stage-body">
+<div><span class="pill">f(w) = |sin w|</span><span class="pill">ρ = 1 · G = 1 · f⋆ = 0</span><span class="pill">λ = 1/(2ρ) = ½</span></div>
+<p class="lead">Near a kink, the norm of a subgradient can stay close to one even when the point is almost optimal. The gradient of the Moreau envelope measures stationarity continuously.</p>
+<div class="formula math">f<sub>λ</sub>(w) = min<sub>z</sub> { f(z) + (z − w)² }, &nbsp; p = prox<sub>λf</sub>(w), &nbsp; ∇f<sub>λ</sub>(w) = 2(w − p).</div>
+<div class="controls">
+<div class="control"><label for="env-w">Point w <output id="env-w-out"></output></label><input id="env-w" type="range" min="-3.6" max="3.6" step=".005" value=".12"></div>
+<div class="control"><label>Try a different point</label><div class="toolbar"><button id="env-near">Near a kink</button><button id="env-max">At a maximum</button></div></div>
+<p class="small">Click the function plot to move w. The orange diamond is the nearby proximal point p; it need not be a minimizer of f.</p>
+</div>
+<div class="panels">
+<div class="panel"><h3>The function and its envelope</h3><p class="sub">The dashed tangent has slope ∇f<sub>λ</sub>(w).</p><canvas class="plot-click" id="env-function" role="img" aria-label="Absolute sine and its Moreau envelope with input w and proximal point p"></canvas><div class="legend"><span style="color:var(--blue)"><i class="sw"></i>f</span><span style="color:var(--green)"><i class="sw"></i>f<sub>λ</sub></span><span style="color:var(--text)">● w</span><span style="color:var(--orange)">◇ p</span></div></div>
+<div class="panel"><h3>Two notions of stationarity</h3><p class="sub">The subgradient curve jumps at each minimum.</p><canvas id="env-gradients" role="img" aria-label="Minimum subgradient norm and Moreau envelope gradient norm versus w"></canvas><div class="legend"><span style="color:var(--purple)"><i class="sw"></i>dist(0, ∂f(w))</span><span style="color:var(--green)"><i class="sw"></i>|∇f<sub>λ</sub>(w)|</span></div></div>
+</div>
+<div class="stats four"><div class="stat">Function value f(w)<strong id="env-f"></strong></div><div class="stat">Smallest subgradient norm<strong id="env-g"></strong></div><div class="stat">Envelope gradient norm<strong id="env-a"></strong></div><div class="stat">Proximal point p<strong id="env-p"></strong></div></div>
+<p class="message annotation" id="env-message" role="status"></p>
+<details class="setup"><summary>Why this example satisfies the assumptions</summary>
+<p>The outer function h(r) = |r| is convex and 1-Lipschitz, and the derivative of F(w) = sin w is 1-Lipschitz. Thus f = h ∘ F is 1-weakly convex. It is also globally 1-Lipschitz and bounded below by zero.</p>
+<p>At w ∉ πℤ the unique subgradient is sign(sin w) cos w. At w ∈ πℤ the subdifferential is [−1, 1]; the demo selects zero. The minimum subgradient norm is therefore zero at the kinks, with a jump from nearly one on either side.</p>
+<p>With λ = ½, the proximal objective f(z) + (z − w)² is strongly convex and has a unique minimizer. The certificate is ∇f<sub>λ</sub>(w) ∈ ∂f(p), |w − p| = ½|∇f<sub>λ</sub>(w)|, and f(p) ≤ f(w). It concerns a subgradient at <em>p</em>, not necessarily at w.</p>
+</details></div></details>
+
+<details class="stage" id="run-stage"><summary><span class="num">3</span> Two algorithms, two kinds of steps</summary><div class="stage-body">
+<p class="lead">Start both methods at the same point. Subgradient steps may repeatedly cross a kink. Prox-linear steps minimize a convex model that retains the absolute value.</p>
+<div class="formula math">Subgradient: w<sub>k+1</sub> = w<sub>k</sub> − η<sub>k</sub>g<sub>k</sub>.<br>Prox-linear: w<sub>k+1</sub> = arg min<sub>u</sub> { |sin w<sub>k</sub> + cos w<sub>k</sub>(u − w<sub>k</sub>)| + ½(u − w<sub>k</sub>)² }.</div>
+<div class="controls">
+<div class="control"><label for="run-w">Initial point w₀ <output id="run-w-out"></output></label><input id="run-w" type="range" min="-3.6" max="3.6" step=".005" value=".9"></div>
+<div class="control"><label for="run-schedule">Subgradient stepsize</label><select id="run-schedule"><option value="constant">Constant · ηₖ = c</option><option value="fixed">Horizon-tuned · ηₖ = c/√T</option><option value="sqrt">Decreasing · ηₖ = c/√(k + 1)</option></select></div>
+<div class="control"><label for="run-scale">Step scale c <output id="run-scale-out"></output></label><input id="run-scale" type="range" min=".02" max="1.5" step=".01" value=".22"></div>
+</div>
+<div class="toolbar"><button id="run-cycle">Oscillating steps</button><button id="run-tuned">Theorem stepsize</button><button id="run-saddle">Stationary maximum</button><label for="run-horizon">Horizon T <select id="run-horizon"><option value="100">100</option><option value="400" selected>400</option><option value="1600">1,600</option></select></label></div>
+<div class="transport" id="run-transport"></div><div class="timeline"><label class="long-label" id="run-position" for="run-time">k = 0</label><input id="run-time" type="range" min="0" max="400" step="1" value="0"></div>
+<div class="panel strip"><h3>Current iterates on the landscape</h3><p class="sub">Dots show the current points; faded trails show the most recent steps.</p><canvas id="run-path" role="img" aria-label="Animated subgradient and prox-linear iterates on the nonconvex absolute sine landscape"></canvas></div>
+<div class="panels wide">
+<div class="panel"><h3>Objective values</h3><p class="sub">The horizontal axis counts updates, not computing time.</p><canvas id="run-objective" role="img" aria-label="Objective values for subgradient and prox-linear iterates"></canvas><div class="toolbar"><label><input id="run-envelope" type="checkbox">Also show f<sub>λ</sub> along the subgradient run</label></div></div>
+<div class="panel"><h3>The stationarity guarantee</h3><p class="sub">Best envelope gradient norm among w₀,…,w<sub>k−1</sub>.</p><canvas id="run-stationarity" role="img" aria-label="Best envelope gradient norms and the subgradient theorem bound"></canvas><div class="toolbar"><label><input id="run-log" type="checkbox" checked>Logarithmic vertical axis</label><label><input id="run-bound" type="checkbox" checked>Theorem bound</label></div></div>
+</div>
+<div class="legend"><span style="color:var(--orange)"><i class="sw"></i>Subgradient</span><span style="color:var(--blue)"><i class="sw"></i>Prox-linear</span><span style="color:var(--gold)"><i class="sw dash"></i>Subgradient bound</span><span style="color:var(--green)"><i class="sw dash"></i>Subgradient envelope value (optional)</span></div>
+<div class="stats four"><div class="stat">Subgradient · f(w<sub>k</sub>)<strong id="run-sgf"></strong></div><div class="stat">Prox-linear · f(w<sub>k</sub>)<strong id="run-plf"></strong></div><div class="stat">Subgradient · best stationarity<strong id="run-best"></strong><span class="metric-hint">among the first k points</span></div><div class="stat">Theorem upper bound<strong id="run-theory"></strong><span class="metric-hint">on that same minimum norm</span></div></div>
+<p class="message annotation" id="run-message" role="status"></p>
+<details class="setup"><summary>Read the bound alongside the proof</summary>
+<div class="formula math">min<sub>0 ≤ j &lt; k</sub> |∇f<sub>λ</sub>(w<sub>j</sub>)| ≤ √{ 2[f<sub>λ</sub>(w₀) − f⋆ + ρG² Σ<sub>j&lt;k</sub>η<sub>j</sub>²] / Σ<sub>j&lt;k</sub>η<sub>j</sub> }.</div>
+<p>The one-step estimate is f<sub>λ</sub>(w<sub>j+1</sub>) ≤ f<sub>λ</sub>(w<sub>j</sub>) − ½η<sub>j</sub>|∇f<sub>λ</sub>(w<sub>j</sub>)|² + ρη<sub>j</sub>²G². The positive error term permits occasional increases. Summing yields the displayed bound; neither the last objective value nor every individual iterate is controlled by it.</p>
+<p id="run-rate"></p>
+<p>Prox-linear uses the fixed step parameter 1/ρ = 1. Its convex subproblem has a closed form in this scalar example, but such subproblems are generally more expensive than a subgradient evaluation. The two curves compare outer iterations. Fast convergence on this example does not establish a worst-case rate.</p>
+<p>The objective chart includes w<sub>k</sub>. The theorem and best-stationarity chart use w₀,…,w<sub>k−1</sub>, so they are undefined before the first update. The logarithmic axis places norms below 10⁻⁸ on its bottom row; readouts retain the computed values. At stationary points the demo selects subgradient zero.</p>
+</details></div></details>
+
+<footer>Lecture 16 · All computations run locally. No external libraries or network connection are needed.</footer>
+</main>
+<script id="lecture16-core">
+/* Lecture 16: f(w)=|sin(w)|, weak-convexity and Lipschitz constants rho=G=1. */
+const Lecture16 = (() => {
+  const PI = Math.PI;
+  const HALF_PI = PI / 2;
+  function finite(x, name) {
+    if (!Number.isFinite(x)) throw new RangeError(name + ' must be finite.');
+    return x;
+  }
+  function coordinates(w) {
+    finite(w, 'w');
+    const center = Math.round(w / PI) * PI;
+    return { center, r: w - center };
+  }
+  function objective(w) {
+    return Math.abs(Math.sin(coordinates(w).r));
+  }
+  function subgradient(w) {
+    const { r } = coordinates(w);
+    if (r === 0 || Math.abs(r) === HALF_PI) return 0;
+    return Math.sign(r) * Math.cos(r);
+  }
+  function prox(w, lambda = 0.5) {
+    finite(lambda, 'lambda');
+    if (!(lambda > 0 && lambda < 1)) throw new RangeError('lambda must belong to (0,1).');
+    const { center, r } = coordinates(w);
+    const a = Math.abs(r);
+    if (a <= lambda) return center;
+    // The exact stationary maximum also minimizes its strongly convex prox subproblem.
+    if (a === HALF_PI) return w;
+    // On this half-period, t + lambda*cos(t) is strictly increasing.
+    let lo = 0, hi = a;
+    for (let j = 0; j < 64; j++) {
+      const mid = (lo + hi) / 2;
+      if (mid === lo || mid === hi) break;
+      if (mid + lambda * Math.cos(mid) < a) lo = mid;
+      else hi = mid;
+    }
+    return center + Math.sign(r) * ((lo + hi) / 2);
+  }
+  function envelope(w, lambda = 0.5) {
+    const p = prox(w, lambda);
+    return objective(p) + (w - p) ** 2 / (2 * lambda);
+  }
+  function envelopeGradient(w, lambda = 0.5) {
+    return (w - prox(w, lambda)) / lambda;
+  }
+  function proxLinear(w, eta = 1) {
+    finite(eta, 'eta');
+    if (!(eta > 0)) throw new RangeError('eta must be positive.');
+    const { center, r } = coordinates(w);
+    const a = Math.sin(r), b = Math.cos(r);
+    if (r === 0 || Math.abs(r) === HALF_PI) return w;
+    // Minimizes |a+b*d| + d^2/(2*eta) exactly; this form avoids division by b^2.
+    if (Math.abs(a) <= eta * b * b) return center + (r - a / b);
+    return w - eta * Math.sign(a) * b;
+  }
+  function point(k, w, previousBest = Infinity) {
+    const p = prox(w), gradientNorm = 2 * Math.abs(w - p);
+    return { k, w, f: objective(w), prox: p,
+      envelope: objective(p) + (w - p) ** 2,
+      gradientNorm, subgradientNorm: Math.abs(subgradient(w)),
+      bestGradientNorm: Math.min(previousBest, gradientNorm) };
+  }
+  function trace({ K = 400, w0 = 0.9, schedule = 'constant', c = 0.22 } = {}) {
+    if (!Number.isInteger(K) || K < 1) throw new RangeError('K must be a positive integer.');
+    finite(w0, 'w0'); finite(c, 'c');
+    if (!(c > 0)) throw new RangeError('c must be positive.');
+    if (!['fixed', 'constant', 'sqrt'].includes(schedule)) throw new RangeError('Unknown schedule.');
+    const sg = [point(0, w0)], pl = [point(0, w0)], guarantees = [null], etas = [];
+    const delta = sg[0].envelope;
+    let sumEta = 0, sumEtaSquared = 0, weightedSquared = 0;
+    let sgBest = Infinity, plBest = Infinity;
+    for (let k = 0; k < K; k++) {
+      const eta = schedule === 'fixed' ? c / Math.sqrt(K) : schedule === 'sqrt' ? c / Math.sqrt(k + 1) : c;
+      etas.push(eta);
+      sgBest = Math.min(sgBest, sg[k].gradientNorm);
+      plBest = Math.min(plBest, pl[k].gradientNorm);
+      sumEta += eta; sumEtaSquared += eta * eta;
+      weightedSquared += eta * sg[k].gradientNorm ** 2;
+      guarantees.push({ k: k + 1, firstIndex: 0, lastIndex: k, sgBest, plBest,
+        sgBound: Math.sqrt(2 * (delta + sumEtaSquared) / sumEta),
+        plBound: Math.sqrt(32 * sg[0].f / (k + 1)),
+        sgWeightedSquared: weightedSquared / sumEta, sumEta, sumEtaSquared });
+      sg.push(point(k + 1, sg[k].w - eta * subgradient(sg[k].w), sg[k].bestGradientNorm));
+      pl.push(point(k + 1, proxLinear(pl[k].w), pl[k].bestGradientNorm));
+    }
+    return { K, w0, schedule, c, rho: 1, G: 1, lambda: 0.5, delta, sg, pl, etas, guarantees };
+  }
+  return { objective, subgradient, prox, envelope, envelopeGradient, proxLinear, trace };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Lecture16;
+
+</script>
+<script id="lecture16-nls-core">
+/* Standalone, deterministic nonlinear least-squares application for Lecture 16. */
+(function (root) {
+  'use strict';
+
+  const TRUE_FREQUENCY = 1.35;
+  const SAMPLE_COUNT = 48;
+  const NOISE_SCALE = 0.055;
+  const X_MAX = 2 * Math.PI;
+  const DOMAIN = Object.freeze([0.1, 4]);
+  const DATA = Object.freeze(Array.from({ length: SAMPLE_COUNT }, (_, i) => {
+    const x = X_MAX * i / (SAMPLE_COUNT - 1);
+    const clean = Math.sin(TRUE_FREQUENCY * x);
+    // Fixed bounded perturbations: all starts are fitted to exactly the same data.
+    const noise = NOISE_SCALE * (0.65 * Math.sin(7.13 * i + 0.4)
+      + 0.35 * Math.cos(3.71 * i - 0.2));
+    return Object.freeze({ x, y: clean + noise, clean, noise });
+  }));
+
+  // |f''(w)| <= mean_i x_i^2 [1 + |sin(w x_i)-y_i|]
+  //             <= mean_i x_i^2 (2 + |y_i|), for every real w.
+  const L = DATA.reduce((sum, d) => sum + d.x * d.x * (2 + Math.abs(d.y)), 0) / SAMPLE_COUNT;
+  const STEP = 1 / L;
+
+  const FORMULAS = Object.freeze({
+    model: 'y_i = sin(w_true x_i) + noise_i',
+    inner: 'F_i(w) = sin(w x_i) - y_i',
+    outer: 'h(r) = (1/(2n)) sum_i r_i^2',
+    objective: 'f(w) = h(F(w)) = (1/(2n)) sum_i (sin(w x_i) - y_i)^2',
+    gradient: "f'(w) = (1/n) sum_i (sin(w x_i) - y_i) x_i cos(w x_i)",
+    iteration: "w_(k+1) = w_k - (1/L) f'(w_k)",
+    smoothness: "|f''(w)| <= L = (1/n) sum_i x_i^2 (2 + |y_i|)",
+    cleanRMSE: 'sqrt((1/n) sum_i (sin(w x_i) - sin(w_true x_i))^2)',
+    caveat: 'The outer squared loss is convex and smooth, but is not globally Lipschitz. The nonlinear inner map makes the composite nonconvex.'
+  });
+
+  function finiteNumber(value, name) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      throw new TypeError(name + ' must be a finite number.');
+    }
+    return value;
+  }
+
+  function evaluate(w) {
+    finiteNumber(w, 'w');
+    let sumSquares = 0;
+    let gradient = 0;
+    let hessian = 0;
+    let cleanSquares = 0;
+    for (const d of DATA) {
+      const s = Math.sin(w * d.x);
+      const c = Math.cos(w * d.x);
+      const r = s - d.y;
+      sumSquares += r * r;
+      gradient += r * d.x * c;
+      hessian += d.x * d.x * (c * c - r * s);
+      cleanSquares += (s - d.clean) * (s - d.clean);
+    }
+    return {
+      w,
+      f: sumSquares / (2 * SAMPLE_COUNT),
+      gradient: gradient / SAMPLE_COUNT,
+      hessian: hessian / SAMPLE_COUNT,
+      cleanRMSE: Math.sqrt(cleanSquares / SAMPLE_COUNT)
+    };
+  }
+
+  function run(w0, K, id, label) {
+    let w = w0;
+    const trace = [];
+    for (let k = 0; k <= K; k += 1) {
+      const state = evaluate(w);
+      trace.push({ k, ...state });
+      if (k < K) w -= STEP * state.gradient;
+    }
+    return { id, label, w0, trace, final: trace[trace.length - 1] };
+  }
+
+  function build(options) {
+    const opts = options || {};
+    const w0 = finiteNumber(opts.w0 === undefined ? 0.9 : opts.w0, 'w0');
+    const comparisonStart = finiteNumber(opts.comparisonStart === undefined ? 2.5 : opts.comparisonStart, 'comparisonStart');
+    const K = opts.K === undefined ? 400 : opts.K;
+    if (!Number.isInteger(K) || K < 0 || K > 10000) {
+      throw new RangeError('K must be an integer between 0 and 10000.');
+    }
+
+    const runs = [
+      run(w0, K, 'primary', 'Your starting point'),
+      run(comparisonStart, K, 'comparison', 'Comparison starting point')
+    ];
+    const landscape = Array.from({ length: 401 }, (_, i) => {
+      const w = DOMAIN[0] + (DOMAIN[1] - DOMAIN[0]) * i / 400;
+      const state = evaluate(w);
+      return { w, f: state.f, gradient: state.gradient };
+    });
+    const fits = Array.from({ length: 301 }, (_, i) => {
+      const x = X_MAX * i / 300;
+      return {
+        x,
+        truth: Math.sin(TRUE_FREQUENCY * x),
+        primary: Math.sin(runs[0].final.w * x),
+        comparison: Math.sin(runs[1].final.w * x)
+      };
+    });
+
+    return {
+      data: DATA.map(d => ({ ...d })),
+      trueFrequency: TRUE_FREQUENCY,
+      sampleCount: SAMPLE_COUNT,
+      noiseScale: NOISE_SCALE,
+      K,
+      L,
+      step: STEP,
+      xDomain: [0, X_MAX],
+      frequencyDomain: DOMAIN.slice(),
+      runs,
+      landscape,
+      fits,
+      truth: evaluate(TRUE_FREQUENCY),
+      formulas: FORMULAS
+    };
+  }
+
+  const api = Object.freeze({ build, evaluate, eval: evaluate, formulas: FORMULAS });
+  root.NLSApplication = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script id="lecture16-matrix-core">
+/* Deterministic educational comparison of factorized absolute and squared loss.
+ * Full observations; rank 2; no library or network dependencies.
+ * X*=U*V*^T is a fixed smooth rank-2 pattern with RMS 1. Nested, seeded
+ * corruption adds signed Uniform[4,8] errors to the requested fraction.
+ * The ground truth is used only for data generation and the displayed error.
+ * Each loss is optimized in factor space from the same seeded random start.
+ * Absolute: full-batch subgradient, eta_k=0.8*n/sqrt(k+1), sign(0)=0.
+ * Squared: full-batch gradient descent, eta_k=0.25*n.
+ * These are fixed illustrative step choices, not theorem-derived constants.
+ * Squared loss is not globally Lipschitz, nor are these factor objectives.
+ * Reported objectives have different units; compare clean reconstruction
+ * error across methods. No stationarity or uniform recovery guarantee.
+ * build({corruption:0.1,K:500}) returns row-major flat arrays and a state
+ * for every k=0,...,K in methods.absolute.trace / methods.squared.trace.
+ */
+(function (root) {
+  'use strict';
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a += 0x6D2B79F5;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function normal(random) {
+    return Math.sqrt(-2 * Math.log(Math.max(random(), 1e-12))) * Math.cos(2 * Math.PI * random());
+  }
+  function reconstruct(U, V, n, rank) {
+    const X = new Array(n * n);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      let sum = 0;
+      for (let r = 0; r < rank; r++) sum += U[i * rank + r] * V[j * rank + r];
+      X[i * n + j] = sum;
+    }
+    return X;
+  }
+  function lossGradient(U, V, observed, n, rank, kind) {
+    const matrix = reconstruct(U, V, n, rank);
+    const gradU = new Array(n * rank).fill(0), gradV = new Array(n * rank).fill(0);
+    const divisor = n * n;
+    let objective = 0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const residual = matrix[i * n + j] - observed[i * n + j];
+      const derivative = kind === 'absolute' ? Math.sign(residual) : residual;
+      objective += kind === 'absolute' ? Math.abs(residual) : 0.5 * residual * residual;
+      for (let r = 0; r < rank; r++) {
+        gradU[i * rank + r] += derivative * V[j * rank + r] / divisor;
+        gradV[j * rank + r] += derivative * U[i * rank + r] / divisor;
+      }
+    }
+    return { matrix, gradU, gradV, objective: objective / divisor };
+  }
+  function build(options) {
+    options = options || {};
+    const n = 18, rank = 2, seed = 816;
+    const requestedK = Number(options.K === undefined ? 500 : options.K);
+    const requestedCorruption = Number(options.corruption === undefined ? .1 : options.corruption);
+    if (!Number.isFinite(requestedK) || !Number.isFinite(requestedCorruption)) throw new TypeError('K and corruption must be finite numbers');
+    const K = Math.max(0, Math.min(2000, Math.round(requestedK)));
+    const corruption = Math.max(0, Math.min(.2, requestedCorruption));
+    const random = rng(seed);
+    const truthU = [], truthV = [];
+    for (let i = 0; i < n; i++) {
+      truthU.push(Math.sin(2 * Math.PI * (i + .4) / n), Math.cos(4 * Math.PI * (i + .4) / n));
+      truthV.push(Math.SQRT2 * Math.cos(2 * Math.PI * (i + .7) / n), Math.SQRT2 * Math.sin(4 * Math.PI * (i + .7) / n));
+    }
+    const clean = reconstruct(truthU, truthV, n, rank);
+    const observed = clean.slice(), mask = new Array(n * n).fill(false);
+    const permutation = Array.from({ length: n * n }, (_, i) => i);
+    for (let i = permutation.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [permutation[i], permutation[j]] = [permutation[j], permutation[i]];
+    }
+    const outlierValues = permutation.map(() => (random() < .5 ? -1 : 1) * (4 + 4 * random()));
+    const outlierCount = Math.round(corruption * n * n);
+    for (let i = 0; i < outlierCount; i++) {
+      observed[permutation[i]] += outlierValues[i];
+      mask[permutation[i]] = true;
+    }
+    const initialU = Array.from({ length: n * rank }, () => .35 * normal(random));
+    const initialV = Array.from({ length: n * rank }, () => .35 * normal(random));
+    let cleanNormSq = 0;
+    for (const value of clean) cleanNormSq += value * value;
+    const methods = {};
+    for (const kind of ['absolute', 'squared']) {
+      const U = initialU.slice(), V = initialV.slice(), trace = [];
+      for (let k = 0; k <= K; k++) {
+        const result = lossGradient(U, V, observed, n, rank, kind);
+        let errorSq = 0;
+        for (let i = 0; i < clean.length; i++) errorSq += (result.matrix[i] - clean[i]) ** 2;
+        trace.push({ k, objective: result.objective, error: Math.sqrt(errorSq / cleanNormSq), matrix: result.matrix });
+        if (k === K) break;
+        const step = kind === 'absolute' ? n * .8 / Math.sqrt(1 + k) : n * .25;
+        for (let i = 0; i < U.length; i++) {
+          U[i] -= step * result.gradU[i];
+          V[i] -= step * result.gradV[i];
+        }
+      }
+      methods[kind] = { trace, finalU: U, finalV: V };
+    }
+    return { n, rank, K, seed, corruption, actualCorruption: outlierCount / (n * n), outlierCount, clean, observed, mask, initialU, initialV, methods };
+  }
+  const api = { build, reconstruct, lossGradient };
+  root.MatrixApplication = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script id="lecture16-dro-core">
+/* Lecture 16 synthetic group distributionally robust regression.
+ * Browser: window.Lecture16DRO; Node: require('./lecture16-dro-app.js').
+ * All data are deterministic synthetic examples, not observations.
+ * ell_g(w) = (1/(2 n_g)) sum_i (sin(w x_gi) - y_gi)^2.
+ * Training objective: sum_g q_g ell_g(w).
+ * DRO ambiguity set: { sum_g p_g P_g : p >= 0, sum_g p_g = 1 },
+ * where P_g is uniform on the fixed points in group g.
+ * Hence F_DRO(w) = max_{p in simplex_3} sum_g p_g ell_g(w)
+ *                  = max_g ell_g(w).
+ * Both objectives are nonconvex in w; results are local iterates.
+ */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.Lecture16DRO = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const FREQUENCIES = [0.85, 1.15, 1.6];
+  const XS = Array.from({ length: 25 }, (_, i) => 0.15 + 2.35 * i / 24);
+  const GROUPS = FREQUENCIES.map((frequency, g) => ({
+    id: ['A', 'B', 'C'][g],
+    label: 'Group ' + ['A', 'B', 'C'][g],
+    frequency,
+    points: XS.map(x => ({ x, y: Math.sin(frequency * x) }))
+  }));
+  const DEFAULTS = Object.freeze({
+    w0: 1, majority: 0.8, K: 400, stepSize: 0.12, decayScale: 12,
+    landscapeMin: -3.5, landscapeMax: 5.5, landscapePoints: 451
+  });
+  const SHIFTED_WEIGHTS = [0.2, 0.2, 0.6];
+
+  function finite(value, name) {
+    if (!Number.isFinite(value)) throw new TypeError(name + ' must be finite.');
+    return value;
+  }
+  function weightsFor(majority) {
+    finite(majority, 'majority');
+    if (majority < 0 || majority > 1) throw new RangeError('majority must lie in [0, 1].');
+    return [majority, (1 - majority) / 2, (1 - majority) / 2];
+  }
+  function validateWeights(weights, name) {
+    if (!Array.isArray(weights) || weights.length !== 3 ||
+        weights.some(v => !Number.isFinite(v) || v < 0) ||
+        Math.abs(weights.reduce((a, b) => a + b, 0) - 1) > 1e-9) {
+      throw new RangeError((name || 'weights') + ' must contain three nonnegative values summing to one.');
+    }
+    return weights.slice();
+  }
+  function dot(a, b) { return a.reduce((total, v, i) => total + v * b[i], 0); }
+  function predict(w, x) { return Math.sin(w * x); }
+
+  // Exact derivatives of the smooth inner group losses.
+  function groupStatistics(w) {
+    finite(w, 'w');
+    return GROUPS.map(group => {
+      let loss = 0, gradient = 0, hessian = 0;
+      group.points.forEach(({ x, y }) => {
+        const s = Math.sin(w * x), c = Math.cos(w * x), residual = s - y;
+        loss += 0.5 * residual * residual;
+        gradient += residual * x * c;
+        hessian += x * x * (c * c - residual * s);
+      });
+      const n = group.points.length;
+      return { loss: loss / n, gradient: gradient / n, hessian: hessian / n };
+    });
+  }
+
+  function evaluate(w, options) {
+    const opts = options || {};
+    const empiricalWeights = opts.empiricalWeights
+      ? validateWeights(opts.empiricalWeights, 'empiricalWeights')
+      : weightsFor(opts.majority === undefined ? DEFAULTS.majority : opts.majority);
+    const shiftedWeights = opts.shiftedWeights
+      ? validateWeights(opts.shiftedWeights, 'shiftedWeights') : SHIFTED_WEIGHTS;
+    const statistics = groupStatistics(w);
+    const groupRisks = statistics.map(s => s.loss);
+    const groupGradients = statistics.map(s => s.gradient);
+    const worstRisk = Math.max.apply(null, groupRisks);
+    // First maximizing group is an exact valid max-function subgradient.
+    // No near-tie tolerance is used to change which group is active.
+    const activeGroup = groupRisks.indexOf(worstRisk);
+    const activeGroups = groupRisks.reduce((a, risk, i) => {
+      if (risk === worstRisk) a.push(i);
+      return a;
+    }, []);
+    return {
+      w, groupRisks, groupGradients,
+      empiricalRisk: dot(empiricalWeights, groupRisks),
+      worstRisk,
+      shiftedRisk: dot(shiftedWeights, groupRisks),
+      empiricalGradient: dot(empiricalWeights, groupGradients),
+      worstSubgradient: groupGradients[activeGroup],
+      activeGroup, activeGroups
+    };
+  }
+
+  function configuration(options) {
+    const opts = Object.assign({}, DEFAULTS, options || {});
+    finite(opts.w0, 'w0');
+    weightsFor(opts.majority);
+    if (!Number.isInteger(opts.K) || opts.K < 0 || opts.K > 10000) {
+      throw new RangeError('K must be an integer between 0 and 10000.');
+    }
+    if (!(finite(opts.stepSize, 'stepSize') > 0) || !(finite(opts.decayScale, 'decayScale') > 0)) {
+      throw new RangeError('stepSize and decayScale must be positive.');
+    }
+    if (!(finite(opts.landscapeMax, 'landscapeMax') > finite(opts.landscapeMin, 'landscapeMin'))) {
+      throw new RangeError('landscapeMax must be larger than landscapeMin.');
+    }
+    if (!Number.isInteger(opts.landscapePoints) || opts.landscapePoints < 2 || opts.landscapePoints > 10000) {
+      throw new RangeError('landscapePoints must be an integer between 2 and 10000.');
+    }
+    opts.empiricalWeights = opts.empiricalWeights
+      ? validateWeights(opts.empiricalWeights, 'empiricalWeights') : weightsFor(opts.majority);
+    opts.shiftedWeights = opts.shiftedWeights
+      ? validateWeights(opts.shiftedWeights, 'shiftedWeights') : SHIFTED_WEIGHTS.slice();
+    return opts;
+  }
+
+  function trainWithConfig(objective, config) {
+    if (objective !== 'average' && objective !== 'worst') {
+      throw new RangeError('objective must be "average" or "worst".');
+    }
+    let w = config.w0;
+    const trajectory = [];
+    for (let step = 0; step <= config.K; step++) {
+      const point = evaluate(w, config);
+      point.step = step;
+      point.objectiveValue = objective === 'average' ? point.empiricalRisk : point.worstRisk;
+      point.subgradient = objective === 'average' ? point.empiricalGradient : point.worstSubgradient;
+      point.stepSize = step < config.K ? config.stepSize / Math.sqrt(1 + step / config.decayScale) : 0;
+      trajectory.push(point);
+      if (step < config.K) w -= point.stepSize * point.subgradient;
+    }
+    const best = trajectory.reduce((a, b) => b.objectiveValue < a.objectiveValue ? b : a);
+    return { objective, trajectory, endpoint: trajectory[trajectory.length - 1], best };
+  }
+
+  function train(objective, options) {
+    return trainWithConfig(objective, configuration(options));
+  }
+
+  function build(options) {
+    const config = configuration(options);
+    const average = trainWithConfig('average', config);
+    const worst = trainWithConfig('worst', config);
+    const landscape = Array.from({ length: config.landscapePoints }, (_, i) =>
+      evaluate(config.landscapeMin + (config.landscapeMax - config.landscapeMin) * i /
+        (config.landscapePoints - 1), config));
+    const avg = average.endpoint, dro = worst.endpoint;
+    const meanAbsX = XS.reduce((a, x) => a + Math.abs(x), 0) / XS.length;
+    const meanSquareX = XS.reduce((a, x) => a + x * x, 0) / XS.length;
+    return {
+      config,
+      groups: GROUPS.map(g => ({
+        id: g.id, label: g.label, frequency: g.frequency,
+        points: g.points.map(p => ({ x: p.x, y: p.y }))
+      })),
+      empiricalWeights: config.empiricalWeights.slice(),
+      shiftedWeights: config.shiftedWeights.slice(),
+      initial: evaluate(config.w0, config),
+      landscape, average, worst,
+      comparison: {
+        worstRiskReduction: avg.worstRisk - dro.worstRisk,
+        empiricalRiskCost: dro.empiricalRisk - avg.empiricalRisk,
+        shiftedRiskReduction: avg.shiftedRisk - dro.shiftedRisk,
+        relativeWorstRiskReduction: avg.worstRisk ? 1 - dro.worstRisk / avg.worstRisk : 0
+      },
+      theory: {
+        // |sin(wx)-y| <= 2 since every synthetic |y| <= 1.
+        globalLipschitzBound: 2 * meanAbsX,
+        weakConvexityBound: 3 * meanSquareX,
+        outerLipschitzBound: 1,
+        ambiguitySet: 'All mixtures of the three fixed group distributions: p >= 0, sum(p) = 1.',
+        warning: 'Nonconvex objectives: endpoints are local subgradient/gradient iterates, not certified global optima.'
+      }
+    };
+  }
+  return { build, train, evaluate, groupStatistics, predict, weightsFor, defaults: DEFAULTS };
+});
+
+</script>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const val = id => Number($(id).value);
+const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+const fmt=x=>!Number.isFinite(x)?'—':x===0?'0':Math.abs(x)<.001?x.toExponential(2):Number(x.toPrecision(4)).toString();
+function fit(id){const canvas=$(id),r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{canvas,ctx,w,h};}
+function ticks(a,b,n=4){const raw=(b-a)/n,p=10**Math.floor(Math.log10(raw)),q=raw/p,s=(q<=1?1:q<=2?2:q<=5?5:10)*p,ts=[];for(let x=Math.ceil(a/s)*s;x<=b+s*1e-8;x+=s)ts.push(Math.abs(x)<s*1e-8?0:x);return ts;}
+function frame(id,bounds,opts={}){const r=fit(id),{ctx,w,h}=r,left=opts.log?61:49,right=16,top=25,bottom=43;let[a,b,c,d]=bounds;const W=w-left-right,H=h-top-bottom;if(opts.equal){const ratio=W/H,mx=(a+b)/2,my=(c+d)/2;if((b-a)/(d-c)<ratio){const rx=(d-c)*ratio/2;a=mx-rx;b=mx+rx;}else{const ry=(b-a)/ratio/2;c=my-ry;d=my+ry;}}const X=x=>left+(x-a)/(b-a)*W,Y=y=>h-bottom-((opts.log?Math.log10(Math.max(y,10**c)):y)-c)/(d-c)*H;
+ctx.font='11px system-ui';ctx.lineWidth=1;ctx.strokeStyle=col('grid');ctx.fillStyle=col('muted');for(const x of (opts.xticks||ticks(a,b,Math.max(3,Math.floor(w/100))))){ctx.beginPath();ctx.moveTo(X(x),top);ctx.lineTo(X(x),h-bottom);ctx.stroke();ctx.textAlign='center';ctx.fillText(opts.formatX?opts.formatX(x):fmt(x),X(x),h-bottom+18);}if(!opts.noY)for(const y of ticks(c,d,4)){if(opts.log&&!Number.isInteger(y))continue;const p=Y(opts.log?10**y:y);ctx.beginPath();ctx.moveTo(left,p);ctx.lineTo(w-right,p);ctx.stroke();ctx.textAlign='right';ctx.fillText(opts.log?(y===c?'≤10^'+y:'10^'+y):fmt(y),left-7,p+4);}ctx.strokeStyle=col('axis');ctx.strokeRect(left,top,W,H);ctx.fillStyle=col('muted');ctx.textAlign='center';ctx.fillText(opts.x||'',left+W/2,h-5);ctx.textAlign='left';ctx.fillText(opts.y||'',left,13);return{...r,X,Y,a,b,c,d,left,right,top,bottom,clip(){ctx.save();ctx.beginPath();ctx.rect(left,top,W,H);ctx.clip();},unmap(px,py){return[a+(px-left)/W*(b-a),c+(h-bottom-py)/H*(d-c)];}};}
+function line(f,pts,color,dash=[],width=2,alpha=1){if(!pts.length)return;f.clip();const{ctx,X,Y}=f;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.setLineDash(dash);ctx.beginPath();let on=false;for(const[x,y]of pts){if(!Number.isFinite(x)||!Number.isFinite(y)){on=false;continue;}if(on)ctx.lineTo(X(x),Y(y));else{ctx.moveTo(X(x),Y(y));on=true;}}ctx.stroke();ctx.restore();}
+function dot(f,x,y,color,shape='dot',size=4){f.clip();const{ctx,X,Y}=f,px=X(x),py=Y(y);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.beginPath();if(shape==='cross'){ctx.moveTo(px-size,py-size);ctx.lineTo(px+size,py+size);ctx.moveTo(px+size,py-size);ctx.lineTo(px-size,py+size);ctx.stroke();}else if(shape==='diamond'){ctx.moveTo(px,py-size);ctx.lineTo(px+size,py);ctx.lineTo(px,py+size);ctx.lineTo(px-size,py);ctx.closePath();ctx.stroke();}else{ctx.arc(px,py,size,0,2*Math.PI);ctx.fill();}ctx.restore();}
+function arrow(f,a,b,color){line(f,[a,b],color,[],2.5);const{ctx,X,Y}=f,x=X(b[0]),y=Y(b[1]),angle=Math.atan2(y-Y(a[1]),x-X(a[0]));f.clip();ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10*Math.cos(angle-.4),y-10*Math.sin(angle-.4));ctx.lineTo(x-10*Math.cos(angle+.4),y-10*Math.sin(angle+.4));ctx.fill();ctx.restore();}
+function sample(fun,a,b,n=320){return Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,fun(x)];});}
+function diamonds(f,max,color='axis'){for(let r=.5;r<=max;r+=.5)line(f,[[r,0],[0,r/2],[-r,0],[0,-r/2],[r,0]],col(color),[],1,.55);dot(f,0,0,col('text'),'cross',5);}
+function bar(f,x,width,y,color){f.clip();const{ctx,X,Y}=f;ctx.fillStyle=color;ctx.fillRect(X(x-width/2),Math.min(Y(y),Y(0)),Math.abs(X(x+width/2)-X(x-width/2)),Math.max(1,Math.abs(Y(y)-Y(0))));ctx.restore();}
+
+const pair = w => '('+w.map(fmt).join(', ')+')';
+
+class Player {
+  constructor(prefix, max, paint) {
+    this.prefix=prefix;
+    this.max=max;
+    this.paint=paint;
+    this.k=0;
+    this.running=false;
+    this.last=null;
+    this.credit=0;
+    this.raf=0;
+    const container=$(prefix+'-transport');
+    container.innerHTML='<button class="primary" id="'+prefix+'-run">Run</button>'+
+      '<button id="'+prefix+'-step">Step</button><button id="'+prefix+'-reset">Reset</button>'+
+      '<button id="'+prefix+'-finish">Show result</button>'+
+      '<label class="speed-label" for="'+prefix+'-speed">Speed <select id="'+prefix+'-speed">'+
+      '<option value="0.25">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label>';
+    $(prefix+'-run').onclick=()=>this.running?this.pause():this.start();
+    $(prefix+'-step').onclick=()=>{this.pause();this.set(this.k+1);};
+    $(prefix+'-reset').onclick=()=>{this.pause();this.set(0);};
+    $(prefix+'-finish').onclick=()=>{this.pause();this.set(this.max);};
+    $(prefix+'-time').oninput=()=>{
+      const selected=val(prefix+'-time');
+      this.pause();
+      this.set(selected);
+    };
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) $(prefix+'-speed').value='0.25';
+  }
+  label() {
+    $(this.prefix+'-run').textContent=this.running?'Pause':this.k===this.max?'Replay':'Run';
+    $(this.prefix+'-position').textContent='k = '+this.k;
+    $(this.prefix+'-time').value=this.k;
+    $(this.prefix+'-step').disabled=this.k===this.max;
+  }
+  pause() {
+    this.running=false;
+    cancelAnimationFrame(this.raf);
+    this.last=null;
+    this.credit=0;
+    this.label();
+  }
+  set(k) {
+    this.k=clamp(Math.round(k),0,this.max);
+    this.label();
+    this.paint();
+  }
+  start() {
+    if(this.k===this.max)this.set(0);
+    this.running=true;
+    this.last=null;
+    this.credit=0;
+    this.label();
+    const tick=stamp=>{
+      if(!this.running)return;
+      if(this.last!==null) {
+        const dt=clamp(stamp-this.last,0,100)/1000;
+        this.credit+=dt*(this.max/18)*val(this.prefix+'-speed');
+        const updates=Math.floor(this.credit);
+        if(updates){this.credit-=updates;this.set(this.k+updates);}
+      }
+      this.last=stamp;
+      if(this.k===this.max){this.pause();return;}
+      this.raf=requestAnimationFrame(tick);
+    };
+    this.raf=requestAnimationFrame(tick);
+  }
+}
+
+
+const M = Lecture16;
+let envW = .12, runW = .9, runData, envFrame;
+let appKind='nls', appData;
+const appPlayer=new Player('app',400,paintApplication);
+const appColors=['blue','orange','green'];
+function chooseApplication(kind){
+  appKind=kind;
+  for(const key of ['nls','matrix','dro']){
+    $('app-'+key).setAttribute('aria-pressed',String(key===kind));
+    $(key+'-controls').hidden=key!==kind;
+  }
+  buildApplication();
+}
+function setApplicationText(){
+  const text={
+    nls:{description:'Fit the frequency of a noisy oscillating signal. Squared loss is convex in the residuals, yet the frequency creates a nonconvex landscape with several local minima.',inner:'Fᵢ(w) = sin(wxᵢ) − yᵢ',outer:'h(r) = (1/2n) Σᵢ rᵢ²',left:'Fit the same observations',leftSub:'Blue and orange are the current fitted signals. Dashed green is the underlying signal.',right:'A convex outer loss does not make f convex',rightSub:'The dots move on the same least-squares objective, from different initializations.'},
+    matrix:{description:'Recover a rank-two matrix when some observed entries have large errors. Compare an absolute residual loss with squared loss, optimizing the low-rank factors in both cases.',inner:'F(U,V) = vec(UVᵀ − Y)',outer:'Robust: h(r) = (1/n²) Σᵢ |rᵢ|<br>Squared: h(r) = (1/2n²) Σᵢ rᵢ²',left:'What matrix do we recover?',leftSub:'All four heatmaps use the same color scale; values outside it are saturated.',right:'Error against the clean matrix',rightSub:'Relative Frobenius error ‖UVᵀ − X⋆‖F / ‖X⋆‖F. The vertical axis is logarithmic.'},
+    dro:{description:'A predictor fitted to the observed population mix can neglect a smaller group. Distributionally robust optimization minimizes the worst risk over all mixtures of the three groups.',inner:'F(w) = (ℓA(w), ℓB(w), ℓC(w))',outer:'h(z) = max{zA, zB, zC}<br>f(w) = maxₚ∈Δ₃ Σg pg ℓg(w)',left:'Who bears the prediction error?',leftSub:'Each pair of bars shows one group’s squared prediction risk under the two fits.',right:'Average risk versus worst-group risk',rightSub:'The upper curve is the pointwise maximum of the three group risks.'}
+  }[appKind];
+  $('app-description').textContent=text.description;$('app-inner').innerHTML=text.inner;$('app-outer').innerHTML=text.outer;
+  $('app-left-title').textContent=text.left;$('app-left-sub').textContent=text.leftSub;$('app-right-title').textContent=text.right;$('app-right-sub').textContent=text.rightSub;
+  const labels=appKind==='nls'?['First initialization','Second initialization','Underlying signal']:appKind==='matrix'?['Absolute loss','Squared loss']:['Average-risk fit','Worst-group fit'];
+  $('app-legend').innerHTML=labels.map((s,i)=>'<span style="color:var(--'+appColors[i]+')"><i class="sw'+(i===2?' dash':'')+'"></i>'+s+'</span>').join('');
+}
+function buildApplication(){
+  appPlayer.pause();setApplicationText();
+  $('nls-start-out').textContent=fmt(val('nls-start'));$('matrix-corruption-out').textContent=val('matrix-corruption')+'%';$('dro-share-out').textContent=Math.round(100*val('dro-share'))+'%';$('dro-start-out').textContent=fmt(val('dro-start'));
+  if(appKind==='nls'){
+    appData=NLSApplication.build({w0:val('nls-start'),K:400});
+    $('app-setup').innerHTML='<p>There are '+appData.sampleCount+' observations of yᵢ = sin(1.35xᵢ) + small fixed noise, with xᵢ between 0 and 2π. The second run starts at w₀ = 2.5. Both use gradient descent with the same step 1/L = '+fmt(appData.step)+', where L = mean[xᵢ²(2 + |yᵢ|)] bounds the objective’s curvature globally.</p><p>The data and initialization control the result; no global minimizer is supplied to the algorithm. Different starts can reach different local minima. The squared outer loss is convex but not globally Lipschitz, so the general M-Lipschitz outer-loss rule cannot be invoked for it as stated.</p>';
+  }else if(appKind==='matrix'){
+    appData=MatrixApplication.build({corruption:val('matrix-corruption')/100,K:400});
+    $('app-setup').innerHTML='<p>The clean '+appData.n+' × '+appData.n+' matrix has rank '+appData.rank+'. All entries are observed, and '+appData.outlierCount+' of '+(appData.n**2)+' observations receive seeded, signed errors of magnitude between 4 and 8. Its clean root-mean-square entry is 1. Both fits have '+(2*appData.n*appData.rank)+' factor parameters and start from identical seeded random factors.</p><p>The absolute-loss run uses full-batch subgradient steps ηₖ = 0.8n/√(k+1). The squared-loss run uses full-batch gradient steps η = 0.25n. These are illustrative choices for this fixed dataset. The plot compares a common recovery-error metric; the two training objectives have different scales.</p><p>The bilinear map (U,V) ↦ UVᵀ is smooth with Lipschitz Jacobian, and the mean absolute loss is convex and Lipschitz. Their composite is weakly convex. However, the factorized objective is not globally Lipschitz in (U,V), so the global bounded-subgradient theorem below is not being claimed for these runs. The observed recovery is an experiment, not a uniform robustness guarantee.</p>';
+  }else{
+    appData=Lecture16DRO.build({w0:val('dro-start'),majority:val('dro-share'),K:400,landscapeMin:.4,landscapeMax:2.4});
+    const weights=appData.empiricalWeights.map(x=>Math.round(100*x)+'%').join(', ');
+    $('app-setup').innerHTML='<p>Each group contains synthetic pairs (x,y) with y = sin(ωg x); the three frequencies are 0.85, 1.15, and 1.6. A single predictor sin(wx) must serve all groups. Each ℓg(w) is the mean squared residual divided by two. Training shares are ('+weights+'). The average-risk fit minimizes Σg qgℓg(w); the robust fit minimizes maxgℓg(w).</p><p>The ambiguity set is precisely the set of all mixtures of these three fixed group distributions: p ∈ Δ₃ = {p ≥ 0 : Σg pg = 1}. Maximizing a linear function over this simplex gives maxgℓg(w). This protects against changes in group proportions, not arbitrary changes within a group.</p><p>Both runs start at the selected w₀ and use ηₖ = 0.12/√(1+k/12). The average uses its gradient; the worst-group objective uses the gradient of a currently worst group, a valid subgradient of the maximum. The maximum may be nonsmooth even though every group risk is smooth. The displayed shifted risk uses group weights (20%, 20%, 60%); it is one possible shift in the ambiguity set, not an extra training objective.</p><p>All results are for these local optimization runs. Changing the initialization can change the limiting basin; the method is not given a globally optimal answer.</p>';
+  }
+  appPlayer.set(0);
+}
+function appStats(labels,values){labels.forEach((s,i)=>{$('app-label-'+(i+1)).textContent=s;$('app-value-'+(i+1)).textContent=values[i];});}
+function paintApplication(){
+  if(!appData||!$('applications-stage').open)return;
+  const k=appPlayer.k;
+  if(appKind==='nls')paintNLS(k);else if(appKind==='matrix')paintMatrix(k);else paintDRO(k);
+}
+function paintNLS(k){
+  const a=appData.runs[0].trace[k],b=appData.runs[1].trace[k];
+  const f=frame('app-left',[0,2*Math.PI,-1.3,1.3],{x:'input x',y:'response y'});
+  line(f,sample(x=>Math.sin(appData.trueFrequency*x),0,2*Math.PI,500),col('green'),[5,4],1.7);
+  line(f,sample(x=>Math.sin(a.w*x),0,2*Math.PI,500),col('blue'),[],2.2);
+  line(f,sample(x=>Math.sin(b.w*x),0,2*Math.PI,500),col('orange'),[],2.2);
+  for(const d of appData.data)dot(f,d.x,d.y,col('muted'),'dot',2.3);
+  const h=frame('app-right',[.1,4,0,Math.max(...appData.landscape.map(p=>p.f))*1.15],{x:'frequency w',y:'least-squares objective'});
+  line(h,appData.landscape.map(p=>[p.w,p.f]),col('muted'),[],2);
+  for(const [r,color]of [[appData.runs[0],'blue'],[appData.runs[1],'orange']]){
+    line(h,r.trace.slice(0,k+1).map(p=>[p.w,p.f]),col(color),[],3,.7);
+    const p=r.trace[k];dot(h,p.w,p.f,col(color),'dot',5);
+  }
+  appStats(['First run · frequency','Second run · frequency','First run · squared loss','Second run · squared loss'],[fmt(a.w),fmt(b.w),fmt(a.f),fmt(b.f)]);
+  $('app-message').textContent=k===0?'Run both fits. The outer loss h is convex, but optimizing the frequency in F introduces multiple basins. The true frequency is 1.35.':'At k = '+k+', the two fitted frequencies are '+fmt(a.w)+' and '+fmt(b.w)+'. A small gradient can accompany a poor fit when the algorithm reaches the wrong basin.';
+}
+function heatmaps(id,entries,n,scale){
+  const f=fit(id),{ctx,w,h}=f;
+  const slotW=(w-18)/2,slotH=(h-36)/2,size=Math.max(1,Math.min(slotW-20,slotH-24));
+  for(let t=0;t<entries.length;t++){
+    const [title,data]=entries[t],left=(t%2)*slotW+9+(slotW-size)/2,top=Math.floor(t/2)*slotH+25;
+    ctx.fillStyle=col('text');ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(title,left+size/2,top-8);
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+      const v=clamp(data[i*n+j]/scale,-1,1),end=v<0?[42,93,164]:[211,100,51],base=[246,247,249];
+      ctx.fillStyle='rgb('+base.map((x,l)=>Math.round(x+(end[l]-x)*Math.abs(v))).join(',')+')';
+      ctx.fillRect(left+j*size/n,top+i*size/n,size/n+.3,size/n+.3);
+    }
+    ctx.strokeStyle=col('line');ctx.strokeRect(left,top,size,size);
+  }
+  ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle=col('muted');ctx.fillText('Blue: −'+fmt(scale)+'    White: 0    Orange: +'+fmt(scale),w/2,h-6);
+}
+function paintMatrix(k){
+  const a=appData.methods.absolute.trace[k],b=appData.methods.squared.trace[k],scale=Math.ceil(Math.max(...appData.clean.map(Math.abs))*2)/2;
+  heatmaps('app-left',[['Clean matrix X⋆',appData.clean],['Corrupted observations Y',appData.observed],['Recovered · absolute loss',a.matrix],['Recovered · squared loss',b.matrix]],appData.n,scale);
+  const xMax=Math.max(40,Math.ceil(k/50)*50),upper=Math.max(1,Math.ceil(Math.log10(Math.max(1,...appData.methods.absolute.trace.map(p=>p.error),...appData.methods.squared.trace.map(p=>p.error)))));
+  const f=frame('app-right',[0,xMax,-6,upper],{x:'iteration k',y:'relative recovery error',log:true});
+  for(const [method,color]of [['absolute','blue'],['squared','orange']]){
+    const pts=appData.methods[method].trace.slice(0,k+1).map(p=>[p.k,p.error]);line(f,pts,col(color),[],2.3);dot(f,k,appData.methods[method].trace[k].error,col(color));
+  }
+  appStats(['Absolute loss · recovery error','Squared loss · recovery error','Rank / factor parameters','Corrupted entries'],[(100*a.error).toFixed(2)+'%',(100*b.error).toFixed(2)+'%',appData.rank+' / '+(2*appData.n*appData.rank),appData.outlierCount+' / '+appData.n**2]);
+  $('app-message').textContent=appData.outlierCount===0?'With clean observations, squared loss can recover the matrix very accurately. Add gross errors to see why the outer loss matters.':'A large residual contributes its full magnitude to the squared-loss derivative, but only its sign to the absolute-loss subgradient. This limits the influence of a corrupted observation. Both algorithms still optimize a nonconvex factorization.';
+}
+function paintDRO(k){
+  const a=appData.average.trajectory[k],b=appData.worst.trajectory[k],maxRisk=Math.max(.15,...a.groupRisks,...b.groupRisks)*1.18;
+  const f=frame('app-left',[0,3,0,maxRisk],{x:'population group',y:'mean squared residual / 2',xticks:[.5,1.5,2.5],formatX:x=>['A','B','C'][Math.round(x-.5)]});
+  for(let g=0;g<3;g++){bar(f,g+.34,.23,a.groupRisks[g],col('blue'));bar(f,g+.66,.23,b.groupRisks[g],col('orange'));}
+  const xs=appData.landscape.map(p=>p.w),maxF=Math.max(...appData.landscape.map(p=>p.worstRisk));
+  const q=frame('app-right',[Math.min(...xs),Math.max(...xs),0,maxF*1.1],{x:'shared model frequency w',y:'risk'});
+  for(let g=0;g<3;g++)line(q,appData.landscape.map(p=>[p.w,p.groupRisks[g]]),col('muted'),[3,5],1,.4);
+  line(q,appData.landscape.map(p=>[p.w,p.empiricalRisk]),col('blue'),[],2.2);
+  line(q,appData.landscape.map(p=>[p.w,p.worstRisk]),col('orange'),[],2.2);
+  dot(q,a.w,a.empiricalRisk,col('blue'),'dot',5);dot(q,b.w,b.worstRisk,col('orange'),'dot',5);
+  appStats(['Average fit · worst-group risk','Robust fit · worst-group risk','Average fit · shifted risk','Robust fit · shifted risk'],[fmt(a.worstRisk),fmt(b.worstRisk),fmt(a.shiftedRisk),fmt(b.shiftedRisk)]);
+  $('app-message').textContent='Training proportions: '+appData.empiricalWeights.map((p,g)=>['A','B','C'][g]+' '+Math.round(100*p)+'%').join(', ')+'. The shifted-risk readouts use A 20%, B 20%, C 60%. The robust objective trades some average fit for protection of the worst group.';
+}
+for(const kind of ['nls','matrix','dro'])$('app-'+kind).onclick=()=>chooseApplication(kind);
+for(const id of ['nls-start','matrix-corruption','dro-share','dro-start'])$(id).oninput=buildApplication;
+$('nls-near').onclick=()=>{$('nls-start').value=.9;buildApplication();};$('nls-far').onclick=()=>{$('nls-start').value=3.5;buildApplication();};
+$('matrix-clean').onclick=()=>{$('matrix-corruption').value=0;buildApplication();};$('matrix-outliers').onclick=()=>{$('matrix-corruption').value=15;buildApplication();};
+
+const baseCurve = sample(M.objective,-3.8,3.8,950);
+const envelopeCurve = sample(M.envelope,-3.8,3.8,950);
+const envelopeGradientCurve = sample(x=>Math.abs(M.envelopeGradient(x)),-3.8,3.8,950);
+function labelAt(f,x,y,text,color='text',offsetX=0,offsetY=-12){const{ctx,X,Y}=f;ctx.save();ctx.font='12px system-ui';ctx.fillStyle=col(color);ctx.textAlign='center';ctx.fillText(text,X(x)+offsetX,Y(y)+offsetY);ctx.restore();}
+function setEnv(w){envW=clamp(w,-3.6,3.6);$('env-w').value=envW;paintEnvelope();}
+function paintEnvelope(){
+  if(!$('envelope-stage').open)return;
+  const w=envW,p=M.prox(w),f=M.objective(w),a=M.envelopeGradient(w),e=M.envelope(w),g=Math.abs(M.subgradient(w));
+  $('env-w-out').textContent=fmt(w);
+  envFrame=frame('env-function',[-3.8,3.8,-.18,1.28],{x:'w',y:'value'});
+  line(envFrame,baseCurve,col('blue'));line(envFrame,envelopeCurve,col('green'),[],2.5);
+  line(envFrame,[[w-.5,e-.5*a],[w+.5,e+.5*a]],col('green'),[5,4],1.6);
+  line(envFrame,[[w,0],[w,f]],col('text'),[3,4],1);line(envFrame,[[p,0],[p,M.objective(p)]],col('orange'),[3,4],1);
+  arrow(envFrame,[w,-.09],[p,-.09],col('orange'));dot(envFrame,w,f,col('text'));dot(envFrame,w,e,col('green'));dot(envFrame,p,M.objective(p),col('orange'),'diamond',6);
+  labelAt(envFrame,w,f,'w','text',w>p?9:-9);labelAt(envFrame,p,M.objective(p),'p','orange',p<w?-10:10);
+  const q=frame('env-gradients',[-3.8,3.8,-.06,1.14],{x:'w',y:'norm'});
+  for(let i=-2;i<=1;i++){const lo=Math.max(-3.8,i*Math.PI),hi=Math.min(3.8,(i+1)*Math.PI);if(lo<hi)line(q,sample(x=>Math.abs(Math.cos(x)),lo+1e-7,hi-1e-7,240),col('purple'),[],1.7);}
+  for(let i=-1;i<=1;i++)dot(q,i*Math.PI,0,col('purple'),'dot',3.5);
+  line(q,envelopeGradientCurve,col('green'),[],2.5);line(q,[[w,0],[w,1.1]],col('axis'),[3,4],1);
+  dot(q,w,g,col('purple'),'diamond',5);dot(q,w,Math.abs(a),col('green'),'dot',4.5);
+  $('env-f').textContent=fmt(f);$('env-g').textContent=fmt(g);$('env-a').textContent=fmt(Math.abs(a));$('env-p').textContent=fmt(p);
+  const stationaryMaximum=f>.999999 && Math.abs(a)<1e-10;
+  $('env-message').classList.toggle('warn',stationaryMaximum);
+  $('env-message').textContent=stationaryMaximum?'Both stationarity measures vanish at this local maximum, although f(w) = 1 > f⋆ = 0. Small stationarity does not certify a small objective gap.':g>.95&&Math.abs(a)<.4?'The subgradient norm is nearly one, but the envelope gradient is small. Here the proximal point is a minimum: the envelope certifies a small subgradient at a nearby point, even though the subgradient at w is large.':Math.abs(a)<1e-12?'At this minimum, zero is a valid subgradient and the envelope gradient is zero. The neighboring subgradient norms jump; the envelope gradient varies continuously.':'The proximal point is '+fmt(Math.abs(w-p))+' away. The value 2(w − p) = '+fmt(a)+' is a subgradient at p, and f(p) = '+fmt(M.objective(p))+' ≤ f(w).';
+}
+const runPlayer = new Player('run',400,paintRun);
+function buildRun(){
+  runPlayer.pause();
+  const K=val('run-horizon');
+  runData=M.trace({K,w0:runW,schedule:$('run-schedule').value,c:val('run-scale')});
+  runPlayer.max=K;$('run-time').max=K;
+  $('run-w-out').textContent=fmt(runW);$('run-scale-out').textContent=fmt(val('run-scale'));
+  const c=val('run-scale');
+  $('run-rate').textContent=$('run-schedule').value==='fixed'?'At the full horizon, η = c/√T gives the bound √[2(fλ(w₀)/c + c)] · T⁻¹/⁴. Increase T while keeping c fixed to see the predicted quarter-power decay of this upper bound.':$('run-schedule').value==='constant'?'For η = c, the bound is √[2fλ(w₀)/(kc) + 2c]. Its nonzero limiting value √(2c) reflects the error introduced by constant steps. The actual best iterate may do better than this worst-case guarantee.':'With ηⱼ = c/√(j+1), the bound tends to zero (with a logarithmic factor compared with a horizon-tuned schedule). This controls the best stationarity measure seen, not necessarily the last iterate.';
+  runPlayer.set(0);
+}
+function paintRun(){
+  if(!runData||!$('run-stage').open)return;
+  const k=runPlayer.k,T=runData.K,sg=runData.sg[k],pl=runData.pl[k];
+  const p=frame('run-path',[-3.8,3.8,-.13,1.22],{x:'w',y:'f(w)'});
+  line(p,baseCurve,col('muted'),[],1.6);
+  for(const [path,color,shape] of [[runData.sg,'orange','dot'],[runData.pl,'blue','diamond']]){
+    const from=Math.max(0,k-18),pts=path.slice(from,k+1).map(v=>[v.w,v.f]);
+    line(p,pts,col(color),[],1,.4);
+    for(let j=0;j<pts.length-1;j++){p.ctx.save();p.ctx.globalAlpha=.12+.4*j/pts.length;dot(p,pts[j][0],pts[j][1],col(color),shape,2.8);p.ctx.restore();}
+    const v=path[k];dot(p,v.w,v.f,col(color),shape,5.5);
+  }
+  const xMax=Math.max(10,Math.min(T,Math.ceil(Math.max(1,k)/50)*50));
+  const f=frame('run-objective',[0,xMax,0,1.08],{x:'iteration k',y:'objective value'});
+  line(f,runData.sg.slice(0,k+1).map(v=>[v.k,v.f]),col('orange'),[],2);
+  line(f,runData.pl.slice(0,k+1).map(v=>[v.k,v.f]),col('blue'),[],2.5);
+  dot(f,k,sg.f,col('orange'));dot(f,k,pl.f,col('blue'),'diamond');
+  if($('run-envelope').checked)line(f,runData.sg.slice(0,k+1).map(v=>[v.k,v.envelope]),col('green'),[6,4],1.7);
+  paintStationarity(k,xMax);
+  $('run-sgf').textContent=fmt(sg.f);$('run-plf').textContent=fmt(pl.f);
+  const cert=runData.guarantees[k];
+  $('run-best').textContent=cert?fmt(cert.sgBest):'—';$('run-theory').textContent=cert?fmt(cert.sgBound):'—';
+  const maxStart=M.objective(runW)>.999999&&Math.abs(M.subgradient(runW))<1e-12;
+  $('run-message').classList.toggle('warn',maxStart);
+  $('run-message').textContent=maxStart?'Both methods stay at a nonoptimal stationary maximum. The stationarity theorem is still satisfied: its left-hand side is zero.':k===0?'Press Run, take one step, or drag the iteration slider. Both methods begin at w₀ = '+fmt(runW)+'.':$('run-schedule').value==='constant'?'Constant subgradient steps can keep crossing a kink. Here |gₖ| = '+fmt(sg.subgradientNorm)+' while |∇fλ(wₖ)| = '+fmt(sg.gradientNorm)+'. Prox-linear retains the kink in its model and can take much smaller steps near a solution.':'The theorem tracks the best envelope gradient norm seen. A small value certifies approximate stationarity; it does not promise that every objective value decreases or that a global minimizer is reached.';
+}
+function paintStationarity(k,xMax){
+  const log=$('run-log').checked,showBound=$('run-bound').checked;
+  const certs=runData.guarantees.slice(1,k+1);
+  const maxBound=showBound&&certs.length?Math.max(...certs.map(v=>v.sgBound)):1;
+  const upper=log?Math.max(0,Math.ceil(Math.log10(maxBound*1.08))):Math.max(1.08,maxBound*1.08);
+  const f=frame('run-stationarity',[0,xMax,log?-8:0,upper],{x:'number k of points in the minimum',y:'best |∇fλ|',log});
+  for(const [key,color,dash] of [['sgBest','orange',[]],['plBest','blue',[]],...(showBound?[['sgBound','gold',[6,4]]]:[])]){
+    const pts=certs.map((v,j)=>[j+1,v[key]]);line(f,pts,col(color),dash,2);if(pts.length)dot(f,pts.at(-1)[0],pts.at(-1)[1],col(color),key==='plBest'?'diamond':'dot');
+  }
+  if(!k){const{ctx,w,h}=f;ctx.fillStyle=col('muted');ctx.textAlign='center';ctx.font='13px system-ui';ctx.fillText('Defined after the first update',w/2,h/2);}
+}
+function presetRun(kind){
+  runW=kind==='maximum'?Math.PI/2:.9;$('run-w').value=runW;
+  $('run-schedule').value=kind==='tuned'?'fixed':'constant';$('run-scale').value=kind==='tuned'?1:.22;
+  buildRun();
+}
+$('env-w').oninput=()=>setEnv(val('env-w'));$('env-near').onclick=()=>setEnv(.05);$('env-max').onclick=()=>setEnv(Math.PI/2);
+$('env-function').onclick=e=>{if(!envFrame)return;const r=e.currentTarget.getBoundingClientRect();setEnv(envFrame.unmap(e.clientX-r.left,e.clientY-r.top)[0]);};
+$('run-w').oninput=()=>{runW=val('run-w');buildRun();};for(const id of ['run-schedule','run-scale','run-horizon'])$(id).addEventListener(id==='run-scale'?'input':'change',buildRun);
+for(const id of ['run-log','run-bound','run-envelope'])$(id).onchange=paintRun;
+$('run-cycle').onclick=()=>presetRun('cycle');$('run-tuned').onclick=()=>presetRun('tuned');$('run-saddle').onclick=()=>presetRun('maximum');
+function repaint(){paintApplication();paintEnvelope();paintRun();}
+$('theme').onclick=()=>{const dark=getComputedStyle(document.documentElement).colorScheme==='dark';document.documentElement.dataset.theme=dark?'light':'dark';repaint();};
+for(const el of document.querySelectorAll('.stage'))el.addEventListener('toggle',()=>{if(el.id==='run-stage'&&!el.open)runPlayer.pause();if(el.id==='applications-stage'&&!el.open)appPlayer.pause();repaint();});
+let resizeFrame;window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(repaint);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){runPlayer.pause();appPlayer.pause();}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaint);
+buildApplication();buildRun();paintEnvelope();
+})();
+</script></body></html>
